@@ -1,6 +1,5 @@
 {
-  "name": "HAmex - Heizoel24 MEX Integration (inoffical)",
+  "name": "HAmex - Heizoel24 MEX Integration (inoffiziell)",
   "render_readme": true,
-  "domains": ["sensor"],
-  "homeassistant": "2024.1.0"
+  "homeassistant": "2026.11.0"
 }

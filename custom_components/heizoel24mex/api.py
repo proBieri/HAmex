@@ -1,14 +1,17 @@
 """API client for HAmex integration."""
+from __future__ import annotations
+
 import asyncio
 import logging
 from typing import Any
 
 import aiohttp
-import async_timeout
 
-from .const import API_LOGIN_URL, API_DASHBOARD_URL
+from .const import API_DASHBOARD_URL, API_LOGIN_URL
 
 _LOGGER = logging.getLogger(__name__)
+
+REQUEST_TIMEOUT = 10
 
 
 class HAmexApiError(Exception):
@@ -32,8 +35,8 @@ class HAmexApiClient:
     async def authenticate(self) -> bool:
         """Authenticate with the API using cookie-based session."""
         try:
-            async with async_timeout.timeout(10):
-                response = await self._session.post(
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                async with self._session.post(
                     API_LOGIN_URL,
                     json={
                         "Login": {
@@ -41,29 +44,32 @@ class HAmexApiClient:
                             "Password": self._password,
                         }
                     },
-                )
-
-                if response.status == 401:
-                    raise HAmexAuthError("Invalid username or password")
-
-                response.raise_for_status()
-                data = await response.json()
-
-                # Check if login was successful
-                if not data.get("Success"):
-                    _LOGGER.error("Login failed: %s", data)
-                    raise HAmexAuthError("Login failed")
-
-                self._authenticated = True
-                _LOGGER.debug("Successfully authenticated")
-                return True
-
+                ) as response:
+                    if response.status == 401:
+                        raise HAmexAuthError("Invalid username or password")
+                    response.raise_for_status()
+                    data = await response.json()
         except aiohttp.ClientError as err:
-            _LOGGER.error("Connection error during authentication: %s", err)
             raise HAmexApiError(f"Connection error: {err}") from err
-        except asyncio.TimeoutError as err:
-            _LOGGER.error("Timeout during authentication")
+        except TimeoutError as err:
             raise HAmexApiError("Timeout during authentication") from err
+
+        if not data.get("Success"):
+            _LOGGER.debug("Login failed: %s", data)
+            raise HAmexAuthError("Login failed")
+
+        self._authenticated = True
+        _LOGGER.debug("Successfully authenticated")
+        return True
+
+    async def _fetch_dashboard(self) -> tuple[int, dict[str, Any] | None]:
+        """Fetch the dashboard; return status and JSON (None on 401)."""
+        async with asyncio.timeout(REQUEST_TIMEOUT):
+            async with self._session.get(API_DASHBOARD_URL) as response:
+                if response.status == 401:
+                    return response.status, None
+                response.raise_for_status()
+                return response.status, await response.json()
 
     async def get_dashboard_data(self) -> dict[str, Any]:
         """Get dashboard data from the API."""
@@ -71,26 +77,18 @@ class HAmexApiClient:
             await self.authenticate()
 
         try:
-            async with async_timeout.timeout(10):
-                response = await self._session.get(API_DASHBOARD_URL)
-
-                if response.status == 401:
-                    # Session expired, try to re-authenticate
-                    _LOGGER.debug("Session expired, re-authenticating")
-                    await self.authenticate()
-
-                    # Retry with new session
-                    response = await self._session.get(API_DASHBOARD_URL)
-
-                response.raise_for_status()
-                data = await response.json()
-
-                _LOGGER.debug("Successfully retrieved dashboard data")
-                return data
-
+            status, data = await self._fetch_dashboard()
+            if status == 401:
+                _LOGGER.debug("Session expired, re-authenticating")
+                self._authenticated = False
+                await self.authenticate()
+                status, data = await self._fetch_dashboard()
+                if status == 401:
+                    raise HAmexAuthError("Not authorized after re-authentication")
         except aiohttp.ClientError as err:
-            _LOGGER.error("Connection error while fetching data: %s", err)
             raise HAmexApiError(f"Connection error: {err}") from err
-        except asyncio.TimeoutError as err:
-            _LOGGER.error("Timeout while fetching data")
+        except TimeoutError as err:
             raise HAmexApiError("Timeout while fetching data") from err
+
+        _LOGGER.debug("Successfully retrieved dashboard data")
+        return data

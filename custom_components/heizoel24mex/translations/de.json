@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HAmex Setup",
+        "description": "Geben Sie Ihre Heizoel24 Zugangsdaten ein",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "username": "Die E-Mail-Adresse Ihres Heizoel24-Kontos",
+          "password": "Das Passwort Ihres Heizoel24-Kontos"
+        }
+      },
+      "reauth_confirm": {
+        "title": "HAmex erneut anmelden",
+        "description": "Die Anmeldung für {username} ist fehlgeschlagen. Bitte geben Sie das aktuelle Passwort ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ungültige Anmeldedaten",
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "unknown": "Unbekannter Fehler"
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits konfiguriert",
+      "reauth_successful": "Die erneute Anmeldung war erfolgreich"
+    }
+  }
+}

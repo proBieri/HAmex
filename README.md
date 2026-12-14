@@ -33,19 +33,24 @@ Alle Sensoren enthalten zusätzliche Attribute mit detaillierten Informationen.
 
 ## Installation
 
-### HACS (empfohlen)
+### Home Assistant Marketplace (empfohlen)
 
-1. Öffnen Sie HACS in Home Assistant
-2. Gehen Sie zu "Integrations"
-3. Klicken Sie auf die drei Punkte oben rechts und wählen Sie "Custom repositories"
-4. Fügen Sie diese Repository-URL hinzu
-5. Installieren Sie "HAmex"
-6. Starten Sie Home Assistant neu
+Voraussetzung: Home Assistant **2026.11** oder neuer.
+
+[![Im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=proBieri&repository=HAmex&category=integration)
+
+1. Klicken Sie auf den Button oben, oder öffnen Sie **Einstellungen → Marketplace** und suchen Sie nach „HAmex“
+2. Installieren Sie „HAmex - Heizoel24 MEX Integration“
+3. Fügen Sie die Integration unter **Einstellungen → Geräte & Dienste** hinzu (siehe [Konfiguration](#konfiguration))
+
+Updates werden anschließend direkt im Marketplace angeboten.
+
+**Umstieg von HACS:** Mit Home Assistant 2026.11 werden bestehende HACS-Installationen automatisch in den Marketplace übernommen. Es ist nichts weiter zu tun.
 
 ### Manuelle Installation
 
-1. Kopieren Sie den gesamten Ordner `custom_components/hamex` in Ihr Home Assistant `custom_components` Verzeichnis
-   - Pfad: `<config_dir>/custom_components/hamex/`
+1. Kopieren Sie den gesamten Ordner `custom_components/heizoel24mex` in Ihr Home Assistant `custom_components` Verzeichnis
+   - Pfad: `<config_dir>/custom_components/heizoel24mex/`
 2. Starten Sie Home Assistant neu
 
 ## Konfiguration
@@ -58,6 +63,8 @@ Alle Sensoren enthalten zusätzliche Attribute mit detaillierten Informationen.
    - **Passwort**: Ihr Heizoel24-Passwort
 
 Die Integration verwendet Cookie-basierte Authentifizierung und erstellt automatisch alle verfügbaren Sensoren.
+
+Ändert sich Ihr Heizoel24-Passwort, meldet Home Assistant dies unter **Einstellungen → Reparaturen** bzw. bei der Integration; dort können Sie das neue Passwort eingeben, ohne die Integration neu einzurichten.
 
 ## Technische Details
 
@@ -99,7 +106,7 @@ Um Debug-Logs zu aktivieren, fügen Sie folgendes zu Ihrer `configuration.yaml` 
 logger:
   default: info
   logs:
-    custom_components.hamex: debug
+    custom_components.heizoel24mex: debug
 ```
 
 ## Support

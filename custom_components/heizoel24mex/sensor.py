@@ -13,23 +13,26 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, UnitOfVolume
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import HAmexDataUpdateCoordinator
 from .const import DOMAIN
+from .coordinator import HAmexConfigEntry, HAmexDataUpdateCoordinator
+
+# Coordinator-based: no parallel update limit needed
+PARALLEL_UPDATES = 0
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: HAmexConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up HAmex sensor based on a config entry."""
-    coordinator: HAmexDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     entities = []
 
@@ -107,7 +110,7 @@ def _get_summary_device_info(entry: ConfigEntry) -> DeviceInfo:
 # =============================================================================
 
 
-class HAmexTankPercentageSensor(CoordinatorEntity, SensorEntity):
+class HAmexTankPercentageSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for tank fill percentage."""
 
     def __init__(
@@ -163,7 +166,7 @@ class HAmexTankPercentageSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexTankVolumeSensor(CoordinatorEntity, SensorEntity):
+class HAmexTankVolumeSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for tank volume in liters."""
 
     def __init__(
@@ -221,7 +224,7 @@ class HAmexTankVolumeSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexBatterySensor(CoordinatorEntity, SensorEntity):
+class HAmexBatterySensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for MEX device battery."""
 
     def __init__(
@@ -281,7 +284,7 @@ class HAmexBatterySensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexUsageSensor(CoordinatorEntity, SensorEntity):
+class HAmexUsageSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for daily oil usage."""
 
     def __init__(
@@ -337,7 +340,7 @@ class HAmexUsageSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexRemainingDaysSensor(CoordinatorEntity, SensorEntity):
+class HAmexRemainingDaysSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for estimated remaining days."""
 
     def __init__(
@@ -399,7 +402,7 @@ class HAmexRemainingDaysSensor(CoordinatorEntity, SensorEntity):
 # =============================================================================
 
 
-class HAmexTotalVolumeSensor(CoordinatorEntity, SensorEntity):
+class HAmexTotalVolumeSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for total volume across all tanks."""
 
     def __init__(
@@ -443,7 +446,7 @@ class HAmexTotalVolumeSensor(CoordinatorEntity, SensorEntity):
         }
 
 
-class HAmexTotalPercentageSensor(CoordinatorEntity, SensorEntity):
+class HAmexTotalPercentageSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for total fill percentage across all tanks."""
 
     def __init__(
@@ -477,7 +480,7 @@ class HAmexTotalPercentageSensor(CoordinatorEntity, SensorEntity):
         return round(percentage, 1)
 
 
-class HAmexTotalUsageSensor(CoordinatorEntity, SensorEntity):
+class HAmexTotalUsageSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for total daily usage across all tanks."""
 
     def __init__(
@@ -516,7 +519,7 @@ class HAmexTotalUsageSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexTotalRemainingDaysSensor(CoordinatorEntity, SensorEntity):
+class HAmexTotalRemainingDaysSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for estimated remaining days based on total capacity."""
 
     def __init__(
@@ -552,7 +555,7 @@ class HAmexTotalRemainingDaysSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexPriceComparisonSensor(CoordinatorEntity, SensorEntity):
+class HAmexPriceComparisonSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for price comparison to yesterday."""
 
     def __init__(
@@ -580,7 +583,7 @@ class HAmexPriceComparisonSensor(CoordinatorEntity, SensorEntity):
         return None
 
 
-class HAmexPriceForecastSensor(CoordinatorEntity, SensorEntity):
+class HAmexPriceForecastSensor(CoordinatorEntity[HAmexDataUpdateCoordinator], SensorEntity):
     """Sensor for price forecast."""
 
     def __init__(

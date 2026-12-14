@@ -1,11 +1,14 @@
 {
   "domain": "heizoel24mex",
   "name": "Heizoel24 MEX Integration",
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@proBieri"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "documentation": "https://github.com/proBieri/HAmex/",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/proBieri/HAmex/issues",
   "requirements": [],
-  "version": "1.2.1"
+  "version": "1.3.0"
 }
